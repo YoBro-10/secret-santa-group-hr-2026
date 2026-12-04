@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Group HR Secret Santa 2026 - Wishlist</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #c0392b; --red-dark: #962d22; --green: #1e6f4c; --green-light: #e8f5ee;
+    --gold: #f4c542; --cream: #fffaf3; --text: #2d2d2d; --muted: #6b6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Poppins', sans-serif; color: var(--text);
+    background: linear-gradient(180deg, #0f3d2e 0%, #1e6f4c 100%); min-height: 100vh;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .flake { position: absolute; top: -10px; color: #fff; opacity: .8; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+  .wrap { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 32px 18px 60px; }
+  header { text-align: center; color: #fff; margin-bottom: 26px; }
+  header h1 { font-family: 'Mountains of Christmas', cursive; font-size: 3rem; margin: 0; color: var(--gold); text-shadow: 2px 2px 0 var(--red-dark); }
+  header p { margin: 6px 0 0; opacity: .9; }
+
+  .card { background: var(--cream); border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.25); margin-bottom: 24px; border-top: 6px solid var(--red); }
+  .card h2 { margin: 0 0 14px; color: var(--red); font-size: 1.3rem; }
+  label { display: block; font-weight: 500; font-size: .9rem; margin: 12px 0 5px; }
+  input[type=text] { width: 100%; padding: 11px 13px; border: 1.5px solid #ddd; border-radius: 10px; font: inherit; background: #fff; }
+  input[type=text]:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(30,111,76,.15); }
+  .row { display: grid; grid-template-columns: 1fr; gap: 0; }
+  button { margin-top: 18px; background: var(--red); color: #fff; border: none; padding: 12px 26px; border-radius: 30px; font: 600 1rem 'Poppins', sans-serif; cursor: pointer; transition: .2s; }
+  button:hover { background: var(--red-dark); transform: translateY(-1px); }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+  .msg { margin-top: 12px; font-size: .9rem; min-height: 1.2em; }
+  .msg.ok { color: var(--green); } .msg.err { color: var(--red); }
+  .hint { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .toolbar input { max-width: 300px; }
+  .count { color: var(--muted); font-size: .9rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .wish { background: #fff; border-radius: 14px; padding: 16px 18px; border-left: 5px solid var(--green); box-shadow: 0 3px 10px rgba(0,0,0,.08); }
+  .wish h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--green); }
+  .wish ol { margin: 0; padding-left: 20px; }
+  .wish li { margin: 4px 0; word-break: break-word; }
+  .wish .when { font-size: .75rem; color: var(--muted); margin-top: 10px; }
+  .empty { text-align: center; color: var(--muted); padding: 20px; }
+  .banner { background: var(--gold); color: #4a3b00; padding: 10px 14px; border-radius: 10px; font-size: .85rem; margin-bottom: 18px; }
+  footer { text-align: center; color: rgba(255,255,255,.7); font-size: .8rem; }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+
+<div class="wrap">
+  <header>
+    <h1>🎅 Group HR Secret Santa 2026 - Wishlist 🎁</h1>
+    <p>Add your name and 3 wishes, then peek at your giftee's list!</p>
+  </header>
+
+  <div id="demoBanner" class="banner" style="display:none">
+    ⚠️ Demo mode: Firebase isn't configured yet, so entries are saved only in this browser. Add your Firebase settings to share the list with everyone.
+  </div>
+
+  <section class="card">
+    <h2>✍️ Add or update your wish list</h2>
+    <form id="wishForm" autocomplete="off">
+      <label for="name">Your name</label>
+      <input type="text" id="name" maxlength="60" placeholder="e.g. Yohan Perera" required>
+      <div class="hint">Use your full name so your Secret Santa can find you. Entering the same name again updates your list.</div>
+
+      <label for="w1">Wish #1</label>
+      <input type="text" id="w1" maxlength="120" placeholder="e.g. A good book" required>
+      <label for="w2">Wish #2</label>
+      <input type="text" id="w2" maxlength="120" placeholder="e.g. Coffee mug" required>
+      <label for="w3">Wish #3</label>
+      <input type="text" id="w3" maxlength="120" placeholder="e.g. Chocolates" required>
+
+      <button type="submit" id="submitBtn">🎄 Save my wish list</button>
+      <div id="formMsg" class="msg"></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>📜 Everyone's wish lists</h2>
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="🔍 Search a name...">
+      <span class="count" id="count"></span>
+    </div>
+    <div class="grid" id="list"><div class="empty">Loading wish lists...</div></div>
+  </section>
+
+  <footer>Made with ❤️ for our Christmas celebrations</footer>
+</div>
+
+<script type="module">
+  // =====================================================================
+  // 1) PASTE YOUR FIREBASE CONFIG HERE (Firebase Console > Project settings)
+  // =====================================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyAuyPK11nAEo-_1b1cv8K8By2MHwZW8HHQ",
+    authDomain: "group-hr-secret-santa.firebaseapp.com",
+    projectId: "group-hr-secret-santa",
+    storageBucket: "group-hr-secret-santa.firebasestorage.app",
+    messagingSenderId: "521769809156",
+    appId: "1:521769809156:web:b8af1bcf62a61e9c524c51"
+  };
+  // =====================================================================
+
+  const isConfigured = !firebaseConfig.apiKey.startsWith("PASTE");
+  let wishes = [];
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const keyFor = name => name.trim().toLowerCase().replace(/\s+/g, " ").replace(/[\/.#$\[\]]/g, "");
+  const tidyName = name => name.trim().replace(/\s+/g, " ");
+
+  function render() {
+    const q = $("search").value.trim().toLowerCase();
+    const shown = wishes
+      .filter(w => w.name.toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    $("count").textContent = `${wishes.length} wish list${wishes.length === 1 ? "" : "s"}`;
+    $("list").innerHTML = shown.length
+      ? shown.map(w => `
+          <div class="wish">
+            <h3>🎁 ${esc(w.name)}</h3>
+            <ol>${w.items.map(i => `<li>${esc(i)}</li>`).join("")}</ol>
+            ${w.updated ? `<div class="when">Updated ${new Date(w.updated).toLocaleString()}</div>` : ""}
+          </div>`).join("")
+      : `<div class="empty">${wishes.length ? "No matching names." : "No wish lists yet - be the first! 🎄"}</div>`;
+  }
+  $("search").addEventListener("input", render);
+
+  // ---------- Storage layer (Firebase or local demo) ----------
+  let saveWish;
+
+  if (isConfigured) {
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const { getFirestore, doc, setDoc, collection, onSnapshot } =
+      await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+    const db = getFirestore(initializeApp(firebaseConfig));
+
+    onSnapshot(collection(db, "wishlists"), snap => {
+      wishes = snap.docs.map(d => d.data());
+      render();
+    }, err => {
+      $("list").innerHTML = `<div class="empty">Couldn't load wish lists: ${esc(err.message)}</div>`;
+    });
+
+    saveWish = data => setDoc(doc(db, "wishlists", keyFor(data.name)), data);
+  } else {
+    $("demoBanner").style.display = "block";
+    const load = () => JSON.parse(localStorage.getItem("ss_wishes") || "{}");
+    wishes = Object.values(load()); render();
+    saveWish = async data => {
+      const all = load(); all[keyFor(data.name)] = data;
+      localStorage.setItem("ss_wishes", JSON.stringify(all));
+      wishes = Object.values(all); render();
+    };
+  }
+
+  // ---------- Form ----------
+  $("wishForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = tidyName($("name").value);
+    const items = ["w1", "w2", "w3"].map(id => $(id).value.trim());
+    const msg = $("formMsg");
+
+    if (name.length < 2 || items.some(i => !i)) {
+      msg.className = "msg err"; msg.textContent = "Please enter your name and all 3 wishes.";
+      return;
+    }
+
+    $("submitBtn").disabled = true;
+    try {
+      await saveWish({ name, items, updated: Date.now() });
+      msg.className = "msg ok"; msg.textContent = `Thanks ${name}! Your wish list is saved. 🎅`;
+      e.target.reset();
+    } catch (err) {
+      msg.className = "msg err"; msg.textContent = "Sorry, something went wrong: " + err.message;
+    } finally {
+      $("submitBtn").disabled = false;
+    }
+  });
+
+  // ---------- Snow ----------
+  const snow = $("snow");
+  for (let i = 0; i < 40; i++) {
+    const f = document.createElement("div");
+    f.className = "flake"; f.textContent = "❄";
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.fontSize = (8 + Math.random() * 14) + "px";
+    f.style.animationDuration = (6 + Math.random() * 10) + "s";
+    f.style.animationDelay = (-Math.random() * 15) + "s";
+    snow.appendChild(f);
+  }
+</script>
+</body>
+</html>
